@@ -85,7 +85,7 @@ async def agent5_node(state: GraphState) -> dict[str, Any]:
             state.get("intent") or {},
         )
     except Exception as exc:
-        logger.exception("Agent 5 rerender failed; continuing without PDF")
+        logger.exception("Agent 5 rerender failed. Continuing without PDF")
         rerender = {
             "tex": None,
             "pdf_bytes": None,

@@ -2,6 +2,8 @@ import asyncio
 import logging
 from typing import ClassVar
 
+from arq.connections import RedisSettings
+
 from app.core.config import settings
 from app.db.arq import close_arq_pool, init_arq_pool
 from app.db.mcp import close_mcp_client, init_mcp_client
@@ -12,7 +14,6 @@ from app.db.s3 import close_s3_client, init_s3_client
 from app.services.arq_logic import analyze_resume_premium, rerender_resume_premium
 from app.services.job_service import store_jobs_to_pinecone
 from app.services.resume_service import store_resume_to_mongodb
-from arq.connections import RedisSettings
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +27,7 @@ async def startup(ctx):
         init_arq_pool(),
         init_mcp_client(),
     )
-    logger.info("Background ARQ worker started")
+    logger.info("Background ARQ worker and dependencies started")
 
 
 async def shutdown(ctx):
@@ -38,7 +39,7 @@ async def shutdown(ctx):
         close_arq_pool(),
         close_mcp_client(),
     )
-    logger.info("Background ARQ worker stopped")
+    logger.info("Background ARQ worker and dependencies stopped")
 
 
 async def store_jobs_to_pinecone_arq(ctx, jobs: list):
