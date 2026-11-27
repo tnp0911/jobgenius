@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class JwtService {
@@ -138,6 +139,10 @@ public class JwtService {
     public Map<String, String> refreshAccessToken(String refreshToken, User user) {
         RefreshToken token = refreshTokenRepository.findByRefreshToken(refreshToken)
                 .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
+
+        if(!(Objects.equals(token.getUserId(), user.getUid()))) {
+            throw new RuntimeException("Refresh token does not belong to the user.");
+        }
 
         if (token.isRevoked() || token.getExpiryDate().before(new Date())) {
             throw new RuntimeException("Refresh token is revoked or expired.");
