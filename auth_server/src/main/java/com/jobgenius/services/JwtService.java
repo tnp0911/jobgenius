@@ -137,7 +137,7 @@ public class JwtService {
 
     @Transactional // For atomicity, ensure that the refresh token is revoked and the new token is generated in a single transaction
     public Map<String, String> refreshAccessToken(String refreshToken, User user) {
-        RefreshToken token = refreshTokenRepository.findByRefreshToken(refreshToken)
+        RefreshToken token = refreshTokenRepository.findByRefreshToken(tokenHelper.hashToken(refreshToken))
                 .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
 
         if(!(Objects.equals(token.getUserId(), user.getUid()))) {
@@ -162,9 +162,10 @@ public class JwtService {
 
         String newAccessToken = generateAccessToken(user);
         String newRefreshTokenStr = generateRefreshToken(user);
+        String hashedNewRefreshToken = tokenHelper.hashToken(newRefreshTokenStr);
         // else generate new refresh token
         RefreshToken newToken = new RefreshToken();
-        newToken.setRefreshToken(newRefreshTokenStr);
+        newToken.setRefreshToken(hashedNewRefreshToken);
         newToken.setUser(user);
         newToken.setRevoked(false);
         newToken.setCreatedAt(new Date());
@@ -181,10 +182,11 @@ public class JwtService {
             String accessToken = generateAccessToken(user);
             tokenHelper.refreshTokenList(user);
             String refreshTokenStr = generateRefreshToken(user);
+            String hashedRefreshToken = tokenHelper.hashToken(refreshTokenStr);
 
             // Generate refresh token
             RefreshToken refreshToken = new RefreshToken();
-            refreshToken.setRefreshToken(refreshTokenStr);
+            refreshToken.setRefreshToken(hashedRefreshToken);
             refreshToken.setUser(user);
             refreshToken.setRevoked(false);
             refreshToken.setCreatedAt(new Date());
