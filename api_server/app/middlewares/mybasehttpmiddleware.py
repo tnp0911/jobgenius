@@ -24,7 +24,6 @@ def get_logging_level_for_status_code(status_code: int, request_url_path: str):
 
     logger.info("[STATUS CODE] Response: %s for %s", status_code, request_url_path)
 class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
-
     async def dispatch(self, request: Request, call_next):
         if request.method == "OPTIONS":
             return await call_next(request)

@@ -1,7 +1,9 @@
 from app.core.config import settings
 from langchain_ollama import OllamaEmbeddings
+from langsmith import traceable
 
 
+@traceable(name="embed_text", run_type="embedding")
 async def embed_text(text: str):
     ollama_embedding_model = OllamaEmbeddings(
         model=settings.EMBEDDING_MODEL,

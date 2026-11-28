@@ -75,7 +75,7 @@ public class GeneralPaymentController {
             );
         }
 
-        String message = stripePaymentService.changePaymentMethod(String.valueOf(subscriptionId));
+        String message = stripePaymentService.changePaymentMethod(String.valueOf(subscriptionId.get()));
         return ResponseEntity.ok(Map.of(
                 "stripeUrl", message));
     }
@@ -97,6 +97,6 @@ public class GeneralPaymentController {
             );
         }
 
-        return ResponseEntity.ok(stripePaymentService.getNextBillingDate(String.valueOf(subscriptionId)));
+        return ResponseEntity.ok(stripePaymentService.getNextBillingDate(String.valueOf(subscriptionId.get())));
     }
 }

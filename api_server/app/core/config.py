@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     # 🧠 App
     APP_NAME: str = "JobGenius | api_server"
     DEBUG: bool = True
+    ENVIRONMENT: str = "dev"
     API_KEY: str
     CORS_ALLOW_ORIGINS: List[str] = [
         "http://localhost:3000",
@@ -23,11 +24,17 @@ class Settings(BaseSettings):
     CORS_ALLOW_HEADERS: List[str] = ["*"]
     CORS_ALLOW_EXPOSE_HEADERS: List[str] = ["fallback"]
 
+    # APITALLY
+    APITALLY_WRITE_KEY: str
+
     # 🤖 AI
     OLLAMA_MODEL: str = "qwen3:8b"
     EMBEDDING_MODEL: str = "nomic-embed-text-v2-moe:latest"
     OLLAMA_HOST: str = "http://ollama.local:11434" # http://ollama.local:11434
     MCP_JOB_CWD: str = "/app"
+    LANGSMITH_API_KEY: str
+    LANGSMITH_PROJECT: str = "JobGenius-API-Server"
+    LANGSMITH_TRACING: bool = True
 
     # 🔎 Job Search API (RapidAPI - Global Jobs Search)
     JSEARCH_HOST: str = "https://jsearch.p.rapidapi.com"
