@@ -6,6 +6,7 @@ from asgi_correlation_id import CorrelationIdMiddleware
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+import apitally
 from app.core.config import settings
 from app.core.logging_config import setup_logging
 from app.db.arq import close_arq_pool, init_arq_pool
@@ -71,6 +72,19 @@ app = FastAPI(
     version="3.1.1",
 )
 
+apitally.init(
+    app,
+    write_token=settings.APITALLY_WRITE_KEY,
+    env=settings.ENVIRONMENT,
+    capture_request_headers=True,
+    mask_headers=[
+        r"^x-api-key$", 
+        r"^authorization$", 
+        r"^cookie$", 
+        r"^client-ip-address$"
+    ],
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ALLOW_ORIGINS,
@@ -88,7 +102,6 @@ async def health_check():
 
 app.add_middleware(MyBaseHTTPMiddleware)
 app.add_middleware(CorrelationIdMiddleware)
-
 
 app.include_router(user_router)
 app.include_router(resume_router)
