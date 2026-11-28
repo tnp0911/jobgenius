@@ -217,5 +217,5 @@ async def rerender_resume_premium(
         await remove_key_from_redis(f"resume_analysis:{job_id}:progress")
         await remove_pending_analysis(user_id, job_id)
     except Exception as e:
-        logger.exception(f"Error rerendering resume at rerender_resume_premium: {e}")
+        logger.exception(f"Error rerendering resume: {e}")
         raise

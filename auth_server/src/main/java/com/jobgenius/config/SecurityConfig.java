@@ -119,12 +119,13 @@ public class SecurityConfig {
                                 // Generate access token
                                 String accessToken = jwtService.generateAccessToken(user);
                                 String refreshTokenValue = jwtService.generateRefreshToken(user);
+                                String hashedRefreshToken = tokenHelper.hashToken(refreshTokenValue);
 
                                 tokenHelper.refreshTokenList(user);
 
                                 // Generate refresh token
                                 RefreshToken refreshToken = new RefreshToken();
-                                refreshToken.setRefreshToken(refreshTokenValue);
+                                refreshToken.setRefreshToken(hashedRefreshToken);
                                 refreshToken.setUser(user);
                                 refreshToken.setRevoked(false);
                                 refreshToken.setCreatedAt(new Date());

@@ -1,12 +1,13 @@
-from fastmcp import FastMCP
-from typing import Optional, List
 from app.services.job_service import search_jobs_with_jsearch
+from fastmcp import FastMCP
+from langsmith import traceable
 
 mcp = FastMCP("job_search_tool")
 
 
-
-@mcp.tool("search_jobs", 
+@traceable(name="search_jobs_mcp", run_type="tool")
+@mcp.tool(
+    "search_jobs",
     description="""
     Search jobs through the third-party API (JSearch API)
     Parameters:
@@ -18,13 +19,16 @@ mcp = FastMCP("job_search_tool")
         job_requirements (optional): No default value - List of strings separated by commas: under_3_years_experience, more_than_3_years_experience, no_experience, no_degree
     Returns:
         A list of jobs in JSON format
-    """)
+    """,
+)
 async def search_jobs(
-    query: str, 
-    country: str = "ca", 
-    language: str = "en", 
-    date_posted: str = "all", 
-    employment_types: Optional[List[str]] = None, 
-    job_requirements: Optional[List[str]] = None
+    query: str,
+    country: str = "ca",
+    language: str = "en",
+    date_posted: str = "all",
+    employment_types: list[str] | None = None,
+    job_requirements: list[str] | None = None,
 ):
-    return await search_jobs_with_jsearch(query, country, language, date_posted, employment_types, job_requirements)
+    return await search_jobs_with_jsearch(
+        query, country, language, date_posted, employment_types, job_requirements
+    )

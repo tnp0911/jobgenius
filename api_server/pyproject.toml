@@ -28,6 +28,9 @@ dependencies = [
     "pymupdf==1.27.2.2",
     "pyjwt==2.12.1",
     "fastmcp==3.4.7",
+    "asgi-correlation-id>=5.0.1",
+    "langsmith>=0.10.15",
+    "apitally[fastapi]>=1.0.0",
 ]
 
 [dependency-groups]

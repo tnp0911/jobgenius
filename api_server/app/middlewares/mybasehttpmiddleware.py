@@ -12,11 +12,18 @@ from starlette.requests import Request
 
 logger = logging.getLogger(__name__)
 
+def get_logging_level_for_status_code(status_code: int, request_url_path: str):
+    if status_code >= 500:
+        logger.error("[STATUS CODE] Response: %s for %s", status_code, request_url_path)
 
+    if status_code in (404, 422):
+        logger.info("[STATUS CODE] Response: %s for %s", status_code, request_url_path)
+
+    if status_code >= 400:
+        logger.warning("[STATUS CODE] Response: %s for %s", status_code, request_url_path)
+
+    logger.info("[STATUS CODE] Response: %s for %s", status_code, request_url_path)
 class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
-    def __init__(self, app: FastAPI):
-        super().__init__(app)
-
     async def dispatch(self, request: Request, call_next):
         if request.method == "OPTIONS":
             return await call_next(request)
@@ -31,7 +38,7 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                 or request.url.path == "/redoc"
             ):
                 response = await call_next(request)
-                logger.info("[STATUS CODE] Response: %s for %s", response.status_code, request.url.path)
+                get_logging_level_for_status_code(response.status_code, request.url.path)
                 return response
             redis_client = get_redis_client()
             access_token = request.cookies.get("access_token")
@@ -39,7 +46,7 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                 payload = decode_jwt(access_token)
                 if payload.get("user_id") is not None:
                     response = await call_next(request)
-                    logger.info("[STATUS CODE] Response: %s for %s", response.status_code, request.url.path)
+                    get_logging_level_for_status_code(response.status_code, request.url.path)
                     return response
 
             ip = get_user_ip_address(request)
@@ -52,7 +59,7 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                 )
             anonymous_uuid = request.cookies.get("anonymous_uuid")
             if not anonymous_uuid:
-                logger.info("[STATUS CODE] Response: %s for %s", 400, request.url.path)
+                get_logging_level_for_status_code(400, request.url.path)
                 return JSONResponse(
                     status_code=400, content={"detail": "Anonymous UUID is required"}
                 )
@@ -67,14 +74,14 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                     anonymous_uuid,
                     ip,
                 )
-                logger.info("[STATUS CODE] Response: %s for %s", 429, request.url.path)
+                get_logging_level_for_status_code(429, request.url.path)
                 return JSONResponse(
                     status_code=429,
                     content={"detail": "Too many requests. Please try again later."},
                 )
             if request.url.path.startswith("/api/recommendations"):
                 response = await call_next(request)
-                logger.info("[STATUS CODE] Response: %s for %s", response.status_code, request.url.path)
+                get_logging_level_for_status_code(response.status_code, request.url.path)
                 return response
 
             usage_key = f"usage:{anonymous_uuid}"
@@ -83,7 +90,7 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                 logger.warning(
                     "Monthly limit exceeded for anonymous UUID: %s", anonymous_uuid
                 )
-                logger.info("[STATUS CODE] Response: %s for %s", 429, request.url.path)
+                get_logging_level_for_status_code(429, request.url.path)
                 return JSONResponse(
                     status_code=429,
                     content={
@@ -91,19 +98,17 @@ class MyBaseHTTPMiddleware(BaseHTTPMiddleware):
                     },
                 )
             response = await call_next(request)
-            logger.info("[STATUS CODE] Response: %s for %s", response.status_code, request.url.path)
+            get_logging_level_for_status_code(response.status_code, request.url.path)
             return response
         except RuntimeError as e:
             if "No response returned." in str(e) and await request.is_disconnected():
                 logger.error("Request disconnected: %s", request.url)
-                logger.info("[STATUS CODE] Response: %s for %s", status.HTTP_204_NO_CONTENT, request.url.path)
+                get_logging_level_for_status_code(status.HTTP_204_NO_CONTENT, request.url.path)
                 return Response(status_code=status.HTTP_204_NO_CONTENT)
             raise
         except Exception as e:
             logger.error("Error: %s", e)
-            logger.info(
-                "[STATUS CODE] Response: %s for %s", status.HTTP_500_INTERNAL_SERVER_ERROR, request.url.path
-            )
+            get_logging_level_for_status_code(status.HTTP_500_INTERNAL_SERVER_ERROR, request.url.path)
             return JSONResponse(
                 status_code=500, content={"detail": "Internal server error"}
             )
