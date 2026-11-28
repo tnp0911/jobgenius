@@ -22,7 +22,7 @@ public class TokenHelper {
     private final RefreshTokenRepository refreshTokenRepository;
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    // Revoke all refresh tokens for the user
+    // Revoke all refresh tokens for the user (limit to 1 active device/session per user)
     public void refreshTokenList(User user) {
         logger.info("Revoking all refresh tokens for user: {}", user.getUid());
         List<RefreshToken> refreshTokenList = refreshTokenRepository.findByUser_Uid(user.getUid());
@@ -45,7 +45,7 @@ public class TokenHelper {
                 .encodeToString(bytes);
     }
 
-    public String hashVerificationToken(String token) {
+    public String hashToken(String token) {
         try {
             MessageDigest digest =
                     MessageDigest.getInstance("SHA-256");

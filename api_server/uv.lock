@@ -52,6 +52,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "apitally", extra = ["fastapi"] },
     { name = "arq" },
+    { name = "asgi-correlation-id" },
     { name = "boto3" },
     { name = "botocore" },
     { name = "fastapi" },
@@ -95,6 +96,7 @@ dev = [
 requires-dist = [
     { name = "apitally", extras = ["fastapi"], specifier = ">=1.0.0" },
     { name = "arq", specifier = "==0.28.0" },
+    { name = "asgi-correlation-id", specifier = ">=5.0.1" },
     { name = "boto3", specifier = "==1.43.81" },
     { name = "botocore", specifier = "==1.43.81" },
     { name = "fastapi", specifier = "==0.135.3" },
