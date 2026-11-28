@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
 
         yield
     except Exception:
-        logger.error("Error during application lifespan")
+        logger.critical("Error during application lifespan")
         raise
     finally:
         # SHUTDOWN LOGIC
@@ -59,6 +59,7 @@ async def lifespan(app: FastAPI):
             close_s3_client(),
             close_arq_pool(),
             close_mcp_client(),
+            return_exceptions=True
         )
 
 
