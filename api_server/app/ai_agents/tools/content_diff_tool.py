@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 from typing import Any
 
 from app.services.resume_analyzer import extract_sections_from_text
+from langsmith import traceable
 
 _OTHER_SOURCE_SECTIONS = ("volunteer", "certifications", "languages")
 
@@ -25,9 +26,7 @@ _BULLET_CHARS = (
 _BULLET_PREFIX = re.compile(
     rf"^\s*(?:[{_BULLET_CHARS}]|\d{{1,2}}[.)]|\(\d{{1,2}}\))\s*"
 )
-_BULLET_ONLY = re.compile(
-    rf"^\s*(?:[{_BULLET_CHARS}]|\d{{1,2}}[.)]|\(\d{{1,2}}\))\s*$"
-)
+_BULLET_ONLY = re.compile(rf"^\s*(?:[{_BULLET_CHARS}]|\d{{1,2}}[.)]|\(\d{{1,2}}\))\s*$")
 _HEADING_LINE = re.compile(
     r"^\s*(?:(?:professional|technical|work|project|career|core)\s+)?"
     r"(?:summary(?:\s+of\s+qualifications)?|objective|profile|"
@@ -47,6 +46,7 @@ _DATE_OR_META = re.compile(
 )
 
 
+@traceable(name="diff_resume_content", run_type="tool")
 def diff_resume_content(
     resume_text: str, optimizer: dict[str, Any] | None
 ) -> dict[str, Any]:
@@ -165,15 +165,11 @@ def _diff_named_entries(
     return diffs
 
 
-def _diff_other(
-    original_sections: dict[str, str], other: Any
-) -> list[dict[str, Any]]:
+def _diff_other(original_sections: dict[str, str], other: Any) -> list[dict[str, Any]]:
     if not isinstance(other, list):
         return []
 
-    source = "\n".join(
-        original_sections.get(key, "") for key in _OTHER_SOURCE_SECTIONS
-    )
+    source = "\n".join(original_sections.get(key, "") for key in _OTHER_SOURCE_SECTIONS)
     groups = _original_entry_groups(source, include_non_bullet_lines=True)
     used_groups: set[int] = set()
     diffs: list[dict[str, Any]] = []
@@ -211,10 +207,10 @@ def _diff_other(
             opt_bullets = _bullets_from_description(item.get("description"))
             if not opt_bullets:
                 continue
-            group_index = _match_group(
-                item, groups, ("company", "title"), used_groups
+            group_index = _match_group(item, groups, ("company", "title"), used_groups)
+            original_units = (
+                groups[group_index]["units"] if group_index is not None else []
             )
-            original_units = groups[group_index]["units"] if group_index is not None else []
             if group_index is not None:
                 used_groups.add(group_index)
             bullet_diffs = _align_bullets(original_units, opt_bullets)
@@ -407,6 +403,7 @@ def _match_group(
 
 def _bullets_from_description(description: Any) -> list[tuple[str, str]]:
     if isinstance(description, dict):
+
         def _sort_key(key: Any) -> tuple[int, str]:
             raw = str(key)
             return (int(raw), raw) if raw.isdigit() else (10**9, raw)
@@ -462,8 +459,10 @@ def _clean_paragraph(text: str) -> str:
         line = _BULLET_PREFIX.sub("", line).strip()
         if not line:
             continue
-        if pieces and not _SENTENCE_END.search(pieces[-1]) and (
-            line[0].islower() or not line[0].isalpha()
+        if (
+            pieces
+            and not _SENTENCE_END.search(pieces[-1])
+            and (line[0].islower() or not line[0].isalpha())
         ):
             pieces[-1] = f"{pieces[-1]} {line}"
         else:

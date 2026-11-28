@@ -5,6 +5,7 @@ from app.ai_agents.agents.agent2_analyzer import analyzer_agent_free_tier
 from app.ai_agents.agents.agent3_ats import ats_agent_free_tier
 from app.ai_agents.agents.agent6_finalizer import finalizer_agent_free_tier
 from langgraph.graph import END, START, StateGraph
+from langsmith import traceable
 
 
 class GraphState(TypedDict):
@@ -20,6 +21,7 @@ class GraphState(TypedDict):
     feedback: dict[str, Any] | str
 
 
+@traceable
 async def agent1_node(state: GraphState) -> dict[str, Any]:
     intent = await intent_goal_agent(
         state["resume_text"],
@@ -29,6 +31,7 @@ async def agent1_node(state: GraphState) -> dict[str, Any]:
     return {"intent": intent}
 
 
+@traceable
 async def agent2_node(state: GraphState) -> dict[str, Any]:
     industry = state.get("intent", {}).get("industry")
     if not isinstance(industry, str):
@@ -41,11 +44,13 @@ async def agent2_node(state: GraphState) -> dict[str, Any]:
     return {"analyzer": analyzer}
 
 
+@traceable
 async def agent3_node(state: GraphState) -> dict[str, Any]:
     ats = ats_agent_free_tier(state["resume_text"], state["analyzer"], state.get("jd_text") or "")
     return {"ats": ats}
 
 
+@traceable
 async def agent6_node(state: GraphState) -> dict[str, Any]:
     feedback = await finalizer_agent_free_tier(
         resume_text=state["resume_text"],

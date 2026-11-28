@@ -1,6 +1,7 @@
 import logging
 from typing import Annotated
 
+import apitally
 from app.db.session import get_db
 from app.helpers.auth_helper import is_premium_user, verify_api_key
 from app.schemas.user import UserCreate, UserPlanUpdate, UserResponse
@@ -31,6 +32,7 @@ def get_current_user_info(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized"
         )
+    apitally.set_consumer(current_user.uid)
     return current_user
 
 
@@ -47,6 +49,7 @@ def get_current_user_plan_expires_at(
         raise HTTPException(
             detail="User is not a premium user", status_code=status.HTTP_403_FORBIDDEN
         )
+    apitally.set_consumer(current_user.uid)
     expires_at = current_user.plan_expiry
     if expires_at is None:
         raise HTTPException(

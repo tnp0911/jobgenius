@@ -1,3 +1,4 @@
+import apitally
 import hashlib
 import json
 import logging
@@ -131,6 +132,9 @@ async def get_job_recommendations_free_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized"
         )
+    apitally.set_consumer(
+        current_user.uid
+    )
     try:
         ip = get_user_ip_address(request)
         if not ip:
@@ -250,6 +254,9 @@ async def get_job_recommendations_premium_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This action is only available to PREMIUM users.",
         )
+    apitally.set_consumer(
+        current_user_id
+    )
     try:
         ip = get_user_ip_address(request)
         if not ip:

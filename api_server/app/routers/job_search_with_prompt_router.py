@@ -1,9 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import JSONResponse
-
+import apitally
 from app.ai_agents.agents.agent7_jobfinder import jobfinder_agent
 from app.auth.dependencies import get_current_user_id
 from app.db.redis import get_redis_client
@@ -11,6 +9,8 @@ from app.helpers.auth_helper import is_premium_user
 from app.helpers.job_indexing import schedule_job_indexing
 from app.helpers.llm_call import agent7_jobfinder_format_result
 from app.services.resume_analyzer import convert_file_to_bytes, extract_text_from_resume
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi.responses import JSONResponse
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -36,6 +36,9 @@ async def search_jobs_with_prompt(
     Returns:
     - The jobs in JSON format
     """
+    apitally.set_consumer(
+        current_user_id
+    )
     try:
         redis_client = get_redis_client()
         limit_cache_key = (
@@ -51,7 +54,7 @@ async def search_jobs_with_prompt(
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="You have reached the limit of job search with prompt. Please try again later.",
-                    )
+                )
         else:
             limit_count = await redis_client.incr(limit_cache_key)
             if limit_count == 1:
