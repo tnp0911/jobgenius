@@ -2,6 +2,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
+import apitally
 from app.core.config import settings
 from app.core.logging_config import setup_logging
 from app.db.arq import close_arq_pool, init_arq_pool
@@ -20,6 +21,7 @@ from app.routers.job_search_with_prompt_router import (
 from app.routers.resume_router import router as resume_router
 from app.routers.usage_router import router as usage_router
 from app.routers.user_router import router as user_router
+from asgi_correlation_id import CorrelationIdMiddleware
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -69,6 +71,19 @@ app = FastAPI(
     version = "3.1.1"
 )
 
+apitally.init(
+    app,
+    write_token=settings.APITALLY_WRITE_KEY,
+    env=settings.ENVIRONMENT,
+    capture_request_headers=True,
+    mask_headers=[
+        r"^x-api-key$", 
+        r"^authorization$", 
+        r"^cookie$", 
+        r"^client-ip-address$"
+    ],
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ALLOW_ORIGINS,
@@ -85,6 +100,7 @@ async def health_check():
 
 
 app.add_middleware(MyBaseHTTPMiddleware)
+app.add_middleware(CorrelationIdMiddleware)
 
 app.include_router(user_router)
 app.include_router(resume_router)
