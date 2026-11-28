@@ -20,6 +20,8 @@ jobs:
       JWT_SECRET_KEY: test-secret
       SQL_DB_URL: sqlite:///./test.db
       RAPIDAPI_KEY: test
+      APITALLY_WRITE_KEY: test
+      LANGSMITH_API_KEY: test
     defaults:
       run:
         working-directory: api_server
