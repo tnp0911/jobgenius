@@ -220,7 +220,7 @@ cp .env.example .env
 cp api_server/.env.example api_server/.env
 cp auth_server/.env.example auth_server/.env
 ```
-**Note**: *Ensure you fill out any critical keys like `STRIPE_SECRET_KEY` or `JWT_SECRET_KEY` in the respective `.env` files.*
+**Note**: *Ensure you fill out any critical keys like `STRIPE_SECRET_KEY`, `JWT_SECRET_KEY`, etc. in the respective `.env` files.*
 
 **3. Launch the Infrastructure**
 
@@ -244,6 +244,13 @@ docker compose up -d
 
 Learn more about Docker commands in the [Docker CLI Cheatsheet](https://docs.docker.com/get-started/docker_cheatsheet.pdf).
 
+```sh
+docker exec -it ollama ollama pull qwen3:8b
+docker exec -it ollama ollama pull nomic-embed-text-v2-moe:latest
+```
+*These will pull the required Ollama models for the application
+You can pull any other models based on your system resources and requirements. The models can be found at [Ollama Model Hub](https://ollama.com/models).*
+
 
 **4. Start the Frontend Client**
 ```sh
@@ -258,6 +265,13 @@ Once everything is running, you can access the services at:
 * **API Server Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
 * **Auth Server Health**: [http://localhost:5000/health](http://localhost:5000/health)
 * **phpMyAdmin**: [http://localhost:8080](http://localhost:8080)
+
+**6. Create databases**
+1. Open phpMyAdmin at [http://localhost:8080](http://localhost:8080)
+2. Optionally, login with the credentials from your `.env` file (default: `root` / `password`)
+3. Create two databases:
+   - `auth_server` (for the Spring Boot auth server)
+   - `api_server` (for the FastAPI backend)
 
 
 ### Testing
