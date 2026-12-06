@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Dict, List
+from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -72,7 +72,7 @@ class Settings(BaseSettings):
 
     # 🔥 Dynamic property (cleaner than hardcoding dict)
     @property
-    def JSEARCH_HEADERS(self) -> Dict[str, str]:
+    def JSEARCH_HEADERS(self) -> dict[str, str]:
         return {
             "Content-Type": "application/json",
             "x-rapidapi-host": "jsearch.p.rapidapi.com",
