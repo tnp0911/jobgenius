@@ -82,7 +82,9 @@ apitally.init(
         r"^x-api-key$", 
         r"^authorization$", 
         r"^cookie$", 
-        r"^client-ip-address$"
+        r"^client-ip-address$",
+        r"^Access-Control-Expose-Headers$",
+        r"^X-Request-Id$",
     ],
 )
 
