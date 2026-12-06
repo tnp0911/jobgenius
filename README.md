@@ -381,8 +381,8 @@ Used by `compose.yaml` for volumes, LocalStack, Stripe CLI, and phpMyAdmin.
 
 | Variable | Purpose |
 |----------|---------|
-| `MYSQL_DATA_DIR` / `MONGO_DATA_DIR` / `LOCALSTACK_DATA_DIR` / `OLLAMA_DATA_DIR` | Host paths for persistent volumes (optional; Compose has defaults) |
-| `LOCALSTACK_AUTH_TOKEN` | **Required** for LocalStack Pro (S3 emulation) |
+| `MYSQL_DATA_DIR` / `MONGO_DATA_DIR` / `LOCALSTACK_DATA_DIR` / `OLLAMA_DATA_DIR` / `REDIS_DATA_DIR` | Host paths for persistent volumes (optional; Compose has defaults) |
+| `LOCALSTACK_AUTH_TOKEN` | **Required** for LocalStack/LocalStack Pro (S3 emulation) |
 | `LOCAL_STACK_DEBUG` / `LOCAL_STACK_PERSISTENCE` | LocalStack debug / persistence flags |
 | `PHPMYADMIN_MYSQL_*` | phpMyAdmin → MySQL connection |
 | `STRIPE_SECRET_KEY` | Stripe CLI webhook forwarding to the auth server |
@@ -394,15 +394,20 @@ Loaded by the FastAPI app and ARQ worker.
 
 | Variable | Purpose |
 |----------|---------|
+| `RAPIDAPI_KEY` | JSearch / job listings via RapidAPI |
 | `API_KEY` | Shared service key (must align with auth server where required) |
 | `JWT_SECRET_KEY` | JWT verification — **must match** `auth_server` |
 | `SQL_DB_URL` | SQLAlchemy URL for MySQL |
+| `REDIS_HOST` / `REDIS_PORT` | Redis connection - add `REDIS_PASSWORD` if you need authentication for the best practice |
+| `REDIS_ARQ_DB` | ARQ queue database index (optional; default `1`) |
+| `MONGODB_URI` | MongoDB connection string |
+| `MONGODB_NAME` | MongoDB database name |
+| `PINECONE_API_KEY` / `PINECONE_HOST` / `PINECONE_INDEX_NAME` | Pinecone vector database |
 | `RAPIDAPI_KEY` | JSearch / job listings via RapidAPI |
-| `OLLAMA_HOST` / `OLLAMA_MODEL` / `EMBEDDING_MODEL` | Local LLM + embeddings (defaults: Qwen 3 8B, Nomic) |
-| `REDIS_HOST` / `REDIS_PORT` / `REDIS_ARQ_DB` | Cache, rate limits, ARQ queue |
-| `MONGODB_URI` / `MONGODB_NAME` | Resume / analysis document store |
-| `LOCALSTACK_*` / `S3_BUCKET_NAME` | S3-compatible resume PDF storage |
-| `PINECONE_API_KEY` / `PINECONE_HOST` / `PINECONE_INDEX_NAME` | Vector index (Pinecone Local in Compose) |
+| `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` / `LANGSMITH_TRACING` | LangSmith LLM orchestration |
+| `APITALLY_WRITE_KEY` | APITally usage tracking |
+
+***Note:*** Other environment variables, such as `OLLAMA_MODEL`, `EMBEDDING_MODEL`, etc. can be set in `api_server/app/core/config.py`.
 
 ### Auth Server (`auth_server/.env`)
 
