@@ -3,6 +3,7 @@ import logging
 from typing import ClassVar
 
 from app.core.config import settings
+from app.core.logging_config import setup_logging
 from app.db.arq import close_arq_pool, init_arq_pool
 from app.db.mcp import close_mcp_client, init_mcp_client
 from app.db.mongo import close_mongo, init_mongo
@@ -18,6 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 async def startup(ctx):
+    setup_logging()
     await asyncio.gather(
         init_mongo(),
         init_pinecone(),
@@ -26,7 +28,7 @@ async def startup(ctx):
         init_arq_pool(),
         init_mcp_client(),
     )
-    logger.info("Background ARQ worker started")
+    logger.info("Background ARQ worker and dependencies started")
 
 
 async def shutdown(ctx):
@@ -38,7 +40,7 @@ async def shutdown(ctx):
         close_arq_pool(),
         close_mcp_client(),
     )
-    logger.info("Background ARQ worker stopped")
+    logger.info("Background ARQ worker and dependencies stopped")
 
 
 async def store_jobs_to_pinecone_arq(ctx, jobs: list):
@@ -108,3 +110,4 @@ class WorkerSettings:
     max_jobs = 5
     job_timeout = 1000
     max_tries = 3
+

@@ -37,7 +37,7 @@ public class EmailVerificationService {
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
         EmailVerificationToken token = new EmailVerificationToken();
         token.setUser(user);
-        token.setTokenHash(tokenHelper.hashVerificationToken(rawToken));
+        token.setTokenHash(tokenHelper.hashToken(rawToken));
         token.setCreatedAt(now);
         token.setExpiresAt(now.plusHours(TOKEN_EXPIRATION_TIME));
         emailVerificationTokenRepository.save(token);
@@ -104,7 +104,7 @@ public class EmailVerificationService {
             );
         }
         EmailVerificationToken token =
-                emailVerificationTokenRepository.findByTokenHash(tokenHelper.hashVerificationToken(rawToken))
+                emailVerificationTokenRepository.findByTokenHash(tokenHelper.hashToken(rawToken))
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Invalid or expired verification link."

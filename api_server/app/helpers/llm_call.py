@@ -5,13 +5,13 @@ import logging
 import re
 from typing import Any
 
-from langchain_ollama import OllamaLLM
-
 from app.core.config import settings
+from langchain_ollama import OllamaLLM
+from langsmith import traceable
 
 logger = logging.getLogger(__name__)
 
-
+@traceable(name="llm_call", run_type="llm")
 async def llm_call(prompt: str, temperature: float = 0.5):
     try:
         client = OllamaLLM(
@@ -34,7 +34,7 @@ def safe_parse(response: str, agent_name="unknown"):
         return {
             "error": "Empty or invalid response",
             "agent": agent_name,
-            "raw": response
+            "raw": response,
         }
 
     response = response.strip()
@@ -74,11 +74,8 @@ def safe_parse(response: str, agent_name="unknown"):
     logger.error(f"[ERROR] {agent_name} returned invalid JSON")
     logger.error(f"Response: {response}")
 
-    return {
-        "error": "Invalid JSON",
-        "agent": agent_name,
-        "raw": response
-    }
+    return {"error": "Invalid JSON", "agent": agent_name, "raw": response}
+
 
 _OPTIMIZER_SECTION_KEYS = (
     "summary",
@@ -145,9 +142,7 @@ def _normalize_optimizer_payload(parsed: Any) -> Any:
     sections = parsed.get("optimized_sections")
     if isinstance(sections, dict):
         return parsed
-    lifted = {
-        key: parsed[key] for key in _OPTIMIZER_SECTION_KEYS if key in parsed
-    }
+    lifted = {key: parsed[key] for key in _OPTIMIZER_SECTION_KEYS if key in parsed}
     if not lifted:
         return parsed
     normalized = {
@@ -259,10 +254,7 @@ def _normalize_jobfinder_jobs(raw_jobs: Any) -> list[dict]:
         # List
         if isinstance(raw_jobs, list):
             # Already a list of JSearch jobs
-            if all(
-                isinstance(job, dict) and "job_id" in job
-                for job in raw_jobs
-            ):
+            if all(isinstance(job, dict) and "job_id" in job for job in raw_jobs):
                 return raw_jobs
 
             # LangChain MCP content blocks
@@ -283,9 +275,7 @@ def _normalize_jobfinder_jobs(raw_jobs: Any) -> list[dict]:
                 if isinstance(parsed, dict):
                     return [parsed]
 
-            logger.error(
-                "[ERROR] agent7_jobfinder: MCP returned no valid jobs"
-            )
+            logger.error("[ERROR] agent7_jobfinder: MCP returned no valid jobs")
             return []
 
         # Single JSON string
@@ -293,9 +283,7 @@ def _normalize_jobfinder_jobs(raw_jobs: Any) -> list[dict]:
             parsed = safe_parse(raw_jobs)
 
             if parsed is None:
-                logger.error(
-                    "[ERROR] agent7_jobfinder: returned invalid/empty JSON"
-                )
+                logger.error("[ERROR] agent7_jobfinder: returned invalid/empty JSON")
                 return []
 
             if isinstance(parsed, list):
@@ -317,9 +305,7 @@ def _normalize_jobfinder_jobs(raw_jobs: Any) -> list[dict]:
         return []
 
     except Exception:
-        logger.exception(
-            "[ERROR] Failed to normalize agent7 jobfinder jobs"
-        )
+        logger.exception("[ERROR] Failed to normalize agent7 jobfinder jobs")
         return []
 
 
@@ -346,25 +332,21 @@ def _last_assistant_content(messages: list) -> str:
         return ""
 
 
-def agent7_jobfinder_format_result(messages: list[dict[str, Any]], raw_jobs: list[dict[str, Any]]):
+def agent7_jobfinder_format_result(
+    messages: list[dict[str, Any]], raw_jobs: list[dict[str, Any]]
+):
     try:
         formatted_message = _last_assistant_content(messages)
         formatted_jobs = _normalize_jobfinder_jobs(raw_jobs)
         if not formatted_jobs:
-            return {
-                "message": formatted_message,
-                "jobs": [],
-                "error": "No jobs found"
-            }
+            return {"message": formatted_message, "jobs": [], "error": "No jobs found"}
         else:
-            return {
-                "message": formatted_message,
-                "jobs": formatted_jobs
-            }
+            return {"message": formatted_message, "jobs": formatted_jobs}
     except Exception as e:
         logger.error(f"[ERROR] Failed to format agent7 jobfinder result: {e}")
         return {
-            "message": _last_assistant_content(messages) or "Job search completed with formatting error.",
+            "message": _last_assistant_content(messages)
+            or "Job search completed with formatting error.",
             "jobs": [],
             "error": str(e),
         }

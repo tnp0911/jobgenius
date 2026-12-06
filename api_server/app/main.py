@@ -2,6 +2,11 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
+from asgi_correlation_id import CorrelationIdMiddleware
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+import apitally
 from app.core.config import settings
 from app.core.logging_config import setup_logging
 from app.db.arq import close_arq_pool, init_arq_pool
@@ -20,8 +25,6 @@ from app.routers.job_search_with_prompt_router import (
 from app.routers.resume_router import router as resume_router
 from app.routers.usage_router import router as usage_router
 from app.routers.user_router import router as user_router
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -44,7 +47,7 @@ async def lifespan(app: FastAPI):
 
         yield
     except Exception:
-        logger.error("Error during application lifespan")
+        logger.critical("Error during application lifespan")
         raise
     finally:
         # SHUTDOWN LOGIC
@@ -56,17 +59,33 @@ async def lifespan(app: FastAPI):
             close_s3_client(),
             close_arq_pool(),
             close_mcp_client(),
+            return_exceptions=True
         )
 
 
 app = FastAPI(
-    title=settings.APP_NAME, 
-    debug=settings.DEBUG, 
+    title=settings.APP_NAME,
+    debug=settings.DEBUG,
     lifespan=lifespan,
     # docs_url = None,
     # redoc_url=None,
     # openapi_url=None,
-    version = "3.1.1"
+    version="3.1.1",
+)
+
+apitally.init(
+    app,
+    write_token=settings.APITALLY_WRITE_KEY,
+    env=settings.ENVIRONMENT,
+    capture_request_headers=True,
+    mask_headers=[
+        r"^x-api-key$", 
+        r"^authorization$", 
+        r"^cookie$", 
+        r"^client-ip-address$",
+        r"^Access-Control-Expose-Headers$",
+        r"^X-Request-Id$",
+    ],
 )
 
 app.add_middleware(
@@ -85,6 +104,7 @@ async def health_check():
 
 
 app.add_middleware(MyBaseHTTPMiddleware)
+app.add_middleware(CorrelationIdMiddleware)
 
 app.include_router(user_router)
 app.include_router(resume_router)

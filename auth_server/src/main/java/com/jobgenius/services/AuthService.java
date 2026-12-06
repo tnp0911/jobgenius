@@ -119,7 +119,7 @@ public class AuthService {
     public String forgotPasswordTokenVerificationLink(String email) {
         try {
             String verificationToken = tokenHelper.generateVerificationToken();
-            String hashedToken = tokenHelper.hashVerificationToken(verificationToken);
+            String hashedToken = tokenHelper.hashToken(verificationToken);
             redisService.addForgotPasswordVerificationToken(hashedToken, email, 15 * 60 * 1000); // 15 minutes in milliseconds
             return frontendLinkBuilder.buildVerificationLink(verificationToken, "/forgot_password/reset");
         }
@@ -130,7 +130,7 @@ public class AuthService {
 
     public Optional<String> verifyForgotPasswordToken(String token) {
         try {
-            String hashedToken = tokenHelper.hashVerificationToken(token);
+            String hashedToken = tokenHelper.hashToken(token);
             String email = redisService.getEmailByForgotPasswordVerificationToken(hashedToken);
             return Optional.ofNullable(email);
         } catch (Exception e) {

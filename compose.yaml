@@ -130,7 +130,7 @@ services:
   # Service 6: Pinecone local
   pinecone:
     container_name: pinecone-local
-    image: ghcr.io/pinecone-io/pinecone-local:latest
+    image: ghcr.io/pinecone-io/pinecone-local:sha256-0f944585830a30c37260ac6534c7c206280490947e1ddbb716474166b517b6c7
     environment: 
       PORT: 5080
       PINECONE_HOST: pinecone.local
@@ -210,19 +210,19 @@ services:
   # Service 9: Stripe
   stripe:
     container_name: stripe
-    image: stripe/stripe-cli:latest
+    image: stripe/stripe-cli:v1.55.15
     restart: unless-stopped
     env_file:
       - ./.env
     depends_on:
       auth_server:
         condition: service_healthy
-    command: listen --api-key ${STRIPE_SECRET_KEY} --forward-to http://auth-server:5000/api/stripe/webhook --skip-update --skip-verify
+    command: listen --api-key ${STRIPE_SECRET_KEY} --all-snapshot --forward-to http://auth-server:5000/api/stripe/webhook --skip-update --skip-verify
 
   # Service 10: Ollama
   ollama:
     container_name: ollama
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.19
     ports:
       - "11434:11434"
     volumes:
@@ -271,23 +271,23 @@ services:
   #         - ollama_webui.local
 
   # Service 12: Mailpit
-  # mailpit:
-  #   container_name: mailpit
-  #   image: axllent/mailpit:latest
-  #   restart: unless-stopped
-  #   ports:
-  #     - "1025:1025"
-  #     - "8025:8025"
-  #   networks:
-  #     default:
-  #       aliases:
-  #         - mailpit.local
-  #   healthcheck:
-  #     test: ["CMD", "curl", "-f", "http://localhost:8025/livez"]
-  #     interval: 30s
-  #     timeout: 10s
-  #     retries: 3
-  #     start_period: 30s
+  mailpit:
+    container_name: mailpit
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      default:
+        aliases:
+          - mailpit.local
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8025/livez"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
 
   # Service 13: Resume Render LaTeX - (Awesome CV)[https://github.com/posquit0/Awesome-CV]
   # Build only (not started by `docker compose up`).

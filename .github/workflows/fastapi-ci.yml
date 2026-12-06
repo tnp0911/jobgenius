@@ -14,24 +14,26 @@ on:
 
 jobs:
   unit-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       API_KEY: test
       JWT_SECRET_KEY: test-secret
       SQL_DB_URL: sqlite:///./test.db
       RAPIDAPI_KEY: test
+      APITALLY_WRITE_KEY: test
+      LANGSMITH_API_KEY: test
     defaults:
       run:
         working-directory: api_server
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10.4.0
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11.5"
 
@@ -49,7 +51,7 @@ jobs:
         working-directory: api_server
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
 
       - name: Run Docker build test
         run: docker build -t api_server .

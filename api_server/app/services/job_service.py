@@ -176,9 +176,9 @@ async def job_recommendation_with_pinecone(user_id: int, resume_id: str, job_cit
         lowest_similarity_threshold = min(m.get("score", 0) for m in matches)
         max_similarity_threshold = max(m.get("score", 0) for m in matches)
 
-        logger.info(f"Number of jobs found in Pinecone: {len(matches)}")
-        logger.info(f"Lowest similarity: {lowest_similarity_threshold}")
-        logger.info(f"Max similarity: {max_similarity_threshold}")
+        logger.debug(f"Number of jobs found in Pinecone: {len(matches)}")
+        logger.debug(f"Lowest similarity: {lowest_similarity_threshold}")
+        logger.debug(f"Max similarity: {max_similarity_threshold}")
         
         # Rules for filtering jobs:
         # 0. Filter jobs with similarity more than 0.4

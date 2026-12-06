@@ -2,8 +2,6 @@ import asyncio
 import logging
 from typing import Any, Literal, NotRequired, TypedDict
 
-from langgraph.graph import END, START, StateGraph
-
 from app.ai_agents.agents.agent1_intent import intent_goal_agent
 from app.ai_agents.agents.agent2_analyzer import analyzer_agent_premium
 from app.ai_agents.agents.agent3_ats import ats_agent_premium
@@ -12,6 +10,8 @@ from app.ai_agents.agents.agent5_rerender import rerender_agent
 from app.ai_agents.agents.agent6_finalizer import finalizer_agent_premium
 from app.ai_agents.agents.agent7_jobfinder import jobfinder_agent
 from app.helpers.llm_call import agent7_jobfinder_format_result
+from langgraph.graph import END, START, StateGraph
+from langsmith import traceable
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,7 @@ class GraphState(TypedDict):
     job_finder: dict[str, Any] | Any | None
 
 
+@traceable
 async def agent1_node(state: GraphState) -> dict[str, Any]:
     intent = await intent_goal_agent(
         state["resume_text"],
@@ -42,6 +43,7 @@ async def agent1_node(state: GraphState) -> dict[str, Any]:
     return {"intent": intent}
 
 
+@traceable
 async def agent2_node(state: GraphState) -> dict[str, Any]:
     industry = state.get("intent", {}).get("industry")
     if not isinstance(industry, str):
@@ -54,6 +56,7 @@ async def agent2_node(state: GraphState) -> dict[str, Any]:
     return {"analyzer": analyzer}
 
 
+@traceable
 async def agent3_node(state: GraphState) -> dict[str, Any]:
     ats = ats_agent_premium(
         state["resume_text"],
@@ -63,6 +66,7 @@ async def agent3_node(state: GraphState) -> dict[str, Any]:
     return {"ats": ats}
 
 
+@traceable
 async def agent4_node(state: GraphState) -> dict[str, Any]:
     optimizer = await optimizer_agent(
         state["resume_text"],
@@ -75,6 +79,7 @@ async def agent4_node(state: GraphState) -> dict[str, Any]:
     return {"optimizer": optimizer}
 
 
+@traceable
 async def agent5_node(state: GraphState) -> dict[str, Any]:
     try:
         rerender = await asyncio.to_thread(
@@ -85,7 +90,7 @@ async def agent5_node(state: GraphState) -> dict[str, Any]:
             state.get("intent") or {},
         )
     except Exception as exc:
-        logger.exception("Agent 5 rerender failed; continuing without PDF")
+        logger.exception("Agent 5 rerender failed. Continuing without PDF")
         rerender = {
             "tex": None,
             "pdf_bytes": None,
@@ -94,6 +99,7 @@ async def agent5_node(state: GraphState) -> dict[str, Any]:
     return {"rerender": rerender}
 
 
+@traceable
 async def agent6_node(state: GraphState) -> dict[str, Any]:
     feedback = await finalizer_agent_premium(
         state["resume_text"],
@@ -107,6 +113,7 @@ async def agent6_node(state: GraphState) -> dict[str, Any]:
     return {"feedback": feedback}
 
 
+@traceable
 async def agent7_node(state: GraphState) -> dict[str, Any]:
     analyzed_results_dict = {
         "intent": state.get("intent") or {},

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
+import apitally
 from app.ai_agents.free_tier_multiagents import GraphState as FreeTierGraphState
 from app.ai_agents.free_tier_multiagents import build_free_tier_graph
 from app.auth.dependencies import get_current_user_id
@@ -110,6 +111,7 @@ async def analyze_resume_free_tier_route(
     try:
         if request.cookies.get("access_token"):
             current_user_id = get_current_user_id(request)
+            apitally.set_consumer(current_user_id)
             if current_user_id:
                 redis_client = get_redis_client()
                 free_usage_key = f"free_resume_analyzer_usage:{current_user_id}"
@@ -214,6 +216,7 @@ async def analyze_resume_premium_route(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This action is only available to PREMIUM users.",
         )
+    apitally.set_consumer(current_user.uid)
     analyzer_reserved = False
     job_finder_reserved = False
     usage_key = ""
@@ -334,6 +337,7 @@ async def get_resume_analysis_progress(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This action is only available to PREMIUM users.",
         )
+    apitally.set_consumer(current_user.uid)
 
     # Initialize redis for pubsub where socket_time is None for SSE connection
     import redis.asyncio as redis
@@ -416,7 +420,7 @@ async def get_resume_analysis_result(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Unauthorized: User must be logged in to access.",
         )
-
+    apitally.set_consumer(current_user.uid)
     result_json = await _load_owned_completed_result(job_id, current_user.uid)
     return JSONResponse(content=json.loads(result_json), status_code=status.HTTP_200_OK)
 
@@ -437,7 +441,7 @@ async def get_pending_resume_analyses(
         )
     if not is_premium:
         return JSONResponse(content={"pending": []}, status_code=status.HTTP_200_OK)
-
+    apitally.set_consumer(current_user.uid)
     try:
         pending = await list_pending_analyses(current_user.uid)
         return JSONResponse(
@@ -456,6 +460,7 @@ async def get_pending_resume_analyses(
 async def get_resumes(
     current_user_id: Annotated[int, Depends(get_current_user_id)],
 ):
+    apitally.set_consumer(current_user_id)
     try:
         resumes = await get_resumes_from_mongodb(current_user_id)
         return JSONResponse(content=resumes, status_code=status.HTTP_200_OK)
@@ -475,6 +480,7 @@ async def get_resume(
     current_user_id: Annotated[int, Depends(get_current_user_id)],
     version: Annotated[int | None, Query()] = None,
 ):
+    apitally.set_consumer(current_user_id)
     try:
         if version is None:
             resume = await get_resume_by_id_from_mongodb(current_user_id, resume_id)
@@ -502,6 +508,7 @@ async def delete_resume(
     current_user_id: Annotated[int, Depends(get_current_user_id)],
     version: Annotated[int, Query()],
 ):
+    apitally.set_consumer(current_user_id)
     try:
         await delete_resume_by_id_and_version(current_user_id, resume_id, version)
         return JSONResponse(
@@ -544,6 +551,7 @@ async def rerender_resume(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="resume_full_filename is required.",
         )
+    apitally.set_consumer(current_user.uid)
     try:
         await _load_owned_completed_result(job_id, current_user.uid)
         resume_id = f"{current_user.uid}_{Path(filename).stem}"
@@ -587,6 +595,7 @@ async def delete_resume_analysis_result(
     """
     Delete the resume analysis result based on the job ID if user rejects the optimized resume
     """
+    apitally.set_consumer(current_user.uid)
     try:
         if not current_user:
             raise HTTPException(
